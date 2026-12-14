@@ -1,0 +1,27 @@
+{
+  "name": "dsh-todo-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "让 agent 的待办清单在整个任务过程中实时反映真实进度：抗压缩的规则 + 陈旧清单提醒 + 收尾一致性校验。",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

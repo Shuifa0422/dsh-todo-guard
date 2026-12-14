@@ -1,0 +1,21 @@
+# Bundle patch layer: load the plugin as a plain Cordis host plugin.
+# Only this one row is contributed; all behavior is opt-out via config.
+- insert:
+    - id: dsh-todo-guard
+      name: dsh-todo-guard
+      config:
+        # Master switch. false = apply() returns immediately, registering nothing.
+        enabled: true
+        # Assistant steps with no todo_write before a stale-list reminder is injected.
+        # Lower = more real-time. 6 keeps the list live without spamming the model.
+        intervalSteps: 6
+        # Max characters in one injected reminder (full list usually fits).
+        maxReminderChars: 16384
+        # Install the durable, compaction-surviving prompt hygiene rule.
+        promptRule: true
+        # Sort order for that prompt section (distinct from first-party sections).
+        ruleOrder: 940
+        # Reconcile unfinished items at the end of a turn, before the final answer.
+        enforceAtTurnStop: true
+        # Max end-of-turn reconciliation steers per unfinished list (loop guard).
+        maxReconcileAttempts: 2
