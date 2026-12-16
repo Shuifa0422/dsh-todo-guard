@@ -85,6 +85,8 @@ console.log('2) durable prompt rule installed verbatim, no interpolation')
   assert.match(ctx.sections[0].text, /complete/)
   assert.match(ctx.sections[0].text, /completed/)
   assert.match(ctx.sections[0].text, /system-reminder/i)
+  assert.match(ctx.sections[0].text, /Chinese/, 'zh rule is installed by default')
+  assert.match(ctx.sections[0].text, /简体中文/)
   console.log('   ok')
 }
 
@@ -138,6 +140,7 @@ console.log('4) stale reminder quotes CURRENT list, resets counter')
   assert.match(t, /current list/i)
   assert.match(t, /todo_write/)
   assert.match(t, /do not mention/i)
+  assert.match(t, /Chinese/, 'stale reminder enforces Chinese content')
   // Counter reset -> no immediate repeat.
   session.append('assistant/message', {})
   d = await ctx.chain('agent/pre-step', payload, enter())
@@ -176,6 +179,7 @@ console.log('6) turn-stopping reconciles unfinished list, bounded (loop-safe)')
   assert.equal(agent.steered.length, 1)
   assert.match(text(agent.steered[0]), /final answer/)
   assert.match(text(agent.steered[0]), /\[pending\] undone/)
+  assert.match(text(agent.steered[0]), /Chinese/, 'reconcile reminder enforces Chinese content')
   await ctx.fire('agent/turn-stopping', { agent, signal: { aborted: false } })
   assert.equal(agent.steered.length, 2)
   await ctx.fire('agent/turn-stopping', { agent, signal: { aborted: false } })
@@ -218,6 +222,29 @@ console.log('8) ignored reminder stays bounded; changed list resets budget')
   session.append('todo/write', { todos: [{ content: 'b', status: 'in_progress' }] })
   await ctx.fire('agent/turn-stopping', { agent, signal: { aborted: false } })
   assert.equal(agent.steered.length, 2, 'changed list resets budget')
+  console.log('   ok')
+}
+
+// ---------------------------------------------------------------------------
+console.log('9) listLanguage=en restores original behaviour (no Chinese rule)')
+{
+  const ctx = makeCtx()
+  apply(ctx, { listLanguage: 'en', intervalSteps: 1, enforceAtTurnStop: true })
+  assert.equal(ctx.sections.length, 1)
+  assert.doesNotMatch(ctx.sections[0].text, /Chinese|简体中文/, 'no language rule in section')
+  const session = new FakeSession(ctx, 's7')
+  const agent = new FakeAgent(session)
+  session.append('todo/write', { todos: [
+    { content: 'step 1', status: 'completed' },
+    { content: 'step 2', status: 'in_progress' },
+  ] })
+  session.append('assistant/message', {})
+  const d = await ctx.chain('agent/pre-step', { agent, signal: { aborted: false } }, enter())
+  assert.equal(d.messages.length, 1)
+  assert.doesNotMatch(text(d.messages[0]), /Chinese|简体中文/, 'no language rule in stale reminder')
+  await ctx.fire('agent/turn-stopping', { agent, signal: { aborted: false } })
+  assert.equal(agent.steered.length, 1)
+  assert.doesNotMatch(text(agent.steered[0]), /Chinese|简体中文/, 'no language rule in reconcile reminder')
   console.log('   ok')
 }
 

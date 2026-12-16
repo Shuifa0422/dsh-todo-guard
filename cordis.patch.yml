@@ -4,7 +4,8 @@
     - id: dsh-todo-guard
       name: dsh-todo-guard
       config:
-        # Master switch. false = apply() returns immediately, registering nothing.
+        # Host guard switch. false = apply() returns immediately, registering no prompt/reminder layer.
+        # (The client UI that relocates the todo list travels with the client bundle.)
         enabled: true
         # Assistant steps with no todo_write before a stale-list reminder is injected.
         # Lower = more real-time. 6 keeps the list live without spamming the model.
@@ -19,3 +20,6 @@
         enforceAtTurnStop: true
         # Max end-of-turn reconciliation steers per unfinished list (loop guard).
         maxReconcileAttempts: 2
+        # Language required for todo item `content`: zh = Simplified Chinese (default),
+        # en = no language rule (original behaviour). `status` stays a fixed English enum.
+        listLanguage: zh

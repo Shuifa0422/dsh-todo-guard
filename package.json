@@ -1,27 +1,40 @@
 {
   "name": "dsh-todo-guard",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "让 agent 的待办清单在整个任务过程中实时反映真实进度：抗压缩的规则 + 陈旧清单提醒 + 收尾一致性校验。",
+  "description": "让 agent 的待办清单在整个任务过程中实时反映真实进度，并在对话右侧的独立浮动卡片中显示：抗压缩规则 + 陈旧清单提醒 + 收尾一致性校验。",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
+    "lib/client.js",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22"
+  },
+  "scripts": {
+    "test": "node test/harness.mjs && node test/client-smoke.mjs"
   },
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   }
 }
