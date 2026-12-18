@@ -146,6 +146,8 @@ function createFakeElement(tag) {
 }
 
 let chatViewMounted = true
+let sidebarOpen = false
+const sidebarPanel = {}
 const conversationRoot = {
   getAttribute(name) {
     if (name === 'data-conversation-session') return 'sess-1'
@@ -158,7 +160,7 @@ const conversationRoot = {
 }
 
 const fakeDocument = {
-  querySelector: () => null,
+  querySelector: (selector) => (selector.includes('data-sidebar-right-open') && sidebarOpen ? sidebarPanel : null),
   querySelectorAll: (selector) => selector.includes('data-conversation-content') ? [conversationRoot] : [],
   createElement: (tag) => createFakeElement(tag),
   head: { append(node) { styleNodes.push(node) } },
@@ -385,6 +387,19 @@ assert.equal(bodyChildren[0].hidden, true, 'card host hides when the active view
 chatViewMounted = true
 for (const observer of mutationObservers) observer.callback()
 assert.equal(bodyChildren[0].hidden, false, 'card host returns when the chat view returns')
+
+// Opening the right Sidebar (会话侧边栏) hides the card, closing it restores
+// the card. The panel element stays mounted; only the attribute toggles, and
+// the observer must be configured to watch that attribute.
+assert.ok(mutationObservers.some(mo => mo.options?.attributes === true
+  && mo.options?.attributeFilter?.includes('data-sidebar-right-open')),
+  'body observer watches the sidebar-open attribute')
+sidebarOpen = true
+for (const observer of mutationObservers) observer.callback()
+assert.equal(bodyChildren[0].hidden, true, 'card hides while the right Sidebar is open')
+sidebarOpen = false
+for (const observer of mutationObservers) observer.callback()
+assert.equal(bodyChildren[0].hidden, false, 'card returns after the right Sidebar closes')
 
 // Default expanded: title + progress header and all 12 rows (CSS caps visible rows at 10).
 let header = findAll(card, n => n.type === 'button')[0]

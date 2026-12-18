@@ -41,6 +41,8 @@
 - 输入框上方的内置待办 dock 通过同 `id: "todo"`、更低 `priority` 的注册遮蔽，只有客户端插件加载时才会隐藏，卸载后自动恢复内置位置。
 - 说明：`config.enabled` 只控制 host 侧的规则/提醒层；客户端 UI 随插件 bundle 加载。若需彻底关掉 UI，请从 profile 的 `bundles` 中移除 `dsh-todo-guard`（或删除 link 依赖）并重启。
 
+> **v0.4.0 修复**：打开右侧会话侧边栏（Sidebar）时会自动隐藏浮动待办卡片，避免两者在右上角重叠打架；侧边栏收起后卡片自动恢复并按当前会话面板位置重新吸附。
+
 ## 安装（desktop profile）
 
 插件放在工作区，通过 `link:` 挂载并加入 bundle：

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (2026-12-18)
+
+### 修复：右侧会话侧边栏打开时隐藏待办卡片
+- 修复浮动待办卡片与右侧会话侧边栏（Sidebar）抢占右上角、UI 打架的问题：侧边栏展开时自动隐藏卡片，收起后自动恢复显示并按当前面板位置重新吸附。
+- 侧边栏面板挂载后只切换 `data-sidebar-right-open` 属性，因此在 `document.body` 的 `MutationObserver` 上新增对该属性的监听（`attributes: true` + `attributeFilter`），保证开合瞬间即时响应。
+- 示例：host 侧提示词规则/提醒逻辑不变；`test/client-smoke.mjs` 增加侧边栏开合隐藏/恢复的离线用例。
+
 ## 0.3.0 (2026-12-17)
 
 ### 新增：右侧独立浮动待办卡片（client UI）
